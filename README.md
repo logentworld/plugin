@@ -80,8 +80,7 @@ Logent 코어와 기능 플러그인이 함께 쓰는 공개 JVM 계약이에요
 GitHub Packages이며, 형제 디렉터리의 소스가 없어도 artifact를 사용할 수 있어요.
 GitHub Packages는 공개 패키지 다운로드에도 인증이 필요할 수 있어요.
 로컬에서는 `read:packages` 권한 토큰을 환경 변수로만 전달하고 저장소에 기록하지 않아요.
-다른 저장소의 Actions에서 소비할 때는 해당 저장소의 패키지 읽기 권한을 설정하거나,
-`read:packages` 토큰을 Actions secret으로 전달해요.
+로컬 개발이나 오프라인 빌드에서는 `:plugin-api:publishToMavenLocal`로 로컬 Maven에 발행해 소비할 수도 있어요.
 
 ```kotlin
 repositories {
@@ -151,15 +150,13 @@ cd ../logent
 JAR manifest의 `Implementation-Version`, `Logent-Plugin-Api-Commit`과 Maven POM의
 `logent.pluginApi.commit`에도 발행 버전·소스 커밋을 남겨요.
 
-## CI와 GitHub Packages 릴리스
+## 로컬 검증과 GitHub Packages 릴리스
 
 `gradle.properties`의 `pluginApiVersion`이 발행 버전의 단일 원천이에요.
-PR과 `main` CI는 공개 ABI, 단위 테스트, Maven Local 발행을 확인해요.
-릴리스는 같은 버전의 `v5.0.0` 형식 태그를 push할 때 실행해요. 태그와 버전이 다르면
-실패하고, ABI·테스트를 통과한 뒤 GitHub Packages에 JAR·소스 JAR·POM·Gradle metadata를
-발행하고 GitHub Release에 JAR를 첨부해요.
+이 저장소는 GitHub Actions를 두지 않고 `./scripts/install-hooks.sh`로 `.githooks/`를
+활성화해 커밋 전 금지 경로·포맷과 푸시 전 공개 ABI·단위 테스트를 로컬에서 검증해요.
 
-수동 발행이 필요하면 환경에 `GITHUB_ACTOR`, `GITHUB_TOKEN`을 설정해요.
+패키지 발행이 필요하면 환경에 `GITHUB_ACTOR`, `GITHUB_TOKEN`을 설정해요.
 토큰에는 `write:packages` 권한이 필요해요. 값은 명령행 인자·Gradle 설정·로그에 남기지 않아요.
 
 ```bash
@@ -167,8 +164,7 @@ PR과 `main` CI는 공개 ABI, 단위 테스트, Maven Local 발행을 확인해
 ./gradlew :plugin-api:publishPluginApiPublicationToGitHubPackagesRepository
 ```
 
-Actions는 저장소의 `GITHUB_TOKEN`과 최소 권한 선언을 사용해요. 같은 정식 버전을
-덮어쓰지 않고, 새 API를 발행할 때는 버전과 소비자 pin을 함께 올려요.
+같은 정식 버전을 덮어쓰지 않고, 새 API를 발행할 때는 버전과 소비자 pin을 함께 올려요.
 
 ## 라이선스
 
