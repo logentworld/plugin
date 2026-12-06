@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# 커밋 전에 금지 파일과 문서 포맷을 점검해요.
+set -euo pipefail
+
+if [[ "${LOGENT_SKIP_HOOKS:-0}" == "1" ]]; then
+    exit 0
+fi
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+staged=()
+while IFS= read -r -d "" file; do
+    staged+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [[ ${#staged[@]} -eq 0 ]]; then
+    exit 0
+fi
+
+for file in "${staged[@]}"; do
+    case "$file" in
+        .github/workflows/*|build/*|*.jks|*.keystore|keystore*)
+            echo "커밋할 수 없는 경로가 스테이징돼 있어요: $file" >&2
+            exit 1
+            ;;
+    esac
+done
+
+if command -v npx >/dev/null 2>&1; then
+    for file in "${staged[@]}"; do
+        if [[ "$file" == "README.md" ]]; then
+            ./scripts/format.sh
+            break
+        fi
+    done
+fi

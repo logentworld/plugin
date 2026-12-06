@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# 푸시 전에 API ABI 호환성과 단위 테스트를 검증해요.
+set -euo pipefail
+
+if [[ "${LOGENT_SKIP_HOOKS:-0}" == "1" || "${LOGENT_SKIP_PRE_PUSH:-0}" == "1" ]]; then
+    exit 0
+fi
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+exec ./gradlew --no-daemon :plugin-api:checkKotlinAbi :plugin-api:test
