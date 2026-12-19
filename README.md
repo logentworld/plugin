@@ -38,18 +38,20 @@ Logent 코어와 기능 플러그인이 함께 쓰는 공개 JVM 계약이에요
   발급한 불투명 토큰으로 UI·export·로그에 넣지 않고, 비밀은 파생값에 넣지 않아요.
   일반 설정 export/import에는 파생값을 포함하지 않아요.
 - 계약 상수는 `PLUGIN_API_VERSION = 4`, 파생 설정 opt-in 상수는
-  `PLUGIN_DERIVED_SETTINGS_API_VERSION = 5`, Maven 버전은 `5.0.0`이에요. 5.0은
+  `PLUGIN_DERIVED_SETTINGS_API_VERSION = 5`, Maven 버전은 `5.0.1`이에요. 5.0은
   `PluginDerivedSetting`·`PluginDerivedSettings`·`PluginDerivedSettingSnapshot`·
-  `PluginDerivedSettingsHost`를 추가했어요. 4.6은 채팅 이벤트 훅과
+  `PluginDerivedSettingsHost`를 추가했고(5.0.1은 ABI 변경 없이 문서·커밋 고정 정렬 패치예요), 4.6은 채팅 이벤트 훅과
   `PluginChatContext`·`PluginChatMessage`·`PluginDeleteDecision`을 기본 구현으로
   추가했고, 4.5는 `androidContext`와 `requestAndroidPermission()`, 4.4는 반복 설정
-  그룹과 설정 기반 서비스 기여를 기본 메서드로 추가했어요. 5.0 artifact는 API 4 공개
+  그룹과 설정 기반 서비스 기여를 기본 메서드로 추가했어요. 5.0.x artifact는 API 4 공개
   선언을 그대로 유지하므로 기존 API 4 플러그인은 다시 컴파일할 필요가 없고, 파생 설정을
   쓰는 플러그인만 `apiVersion = PLUGIN_DERIVED_SETTINGS_API_VERSION`을 선언하고 5.0
   호스트가 필요해요.
 
-플러그인은 서명된 `.lpg`로 배포되는 신뢰 코드예요. 호스트는 권한 선언을 다시 검사하고,
+플러그인은 사용자가 직접 선택한 `.lpg`로 배포되는 신뢰 코드예요. 호스트는 권한 선언을 다시 검사하고,
 `ToolAccess.DELEGATE`를 플러그인 도구에 허용하지 않아요.
+또한 호스트 앱의 `com.sleepysoong.logent.kernel`(`KernelPlugin`·`KernelPluginHost`)을 선택적으로
+구현하면 기존 API 4·5 호환성을 유지한 채 이벤트 버스·서비스·파이프라인·선언형 UI·리플렉션까지 확장할 수 있어요.
 
 ## 채팅 이벤트 훅
 
@@ -76,7 +78,7 @@ Logent 코어와 기능 플러그인이 함께 쓰는 공개 JVM 계약이에요
 
 ## 버전된 artifact 사용
 
-좌표는 **`com.sleepysoong.logent:logent-plugin-api:5.0.0`**이에요. 기본 소비 경로는
+좌표는 **`com.sleepysoong.logent:logent-plugin-api:5.0.1`**이에요. 기본 소비 경로는
 GitHub Packages이며, 형제 디렉터리의 소스가 없어도 artifact를 사용할 수 있어요.
 GitHub Packages는 공개 패키지 다운로드에도 인증이 필요할 수 있어요.
 로컬에서는 `read:packages` 권한 토큰을 환경 변수로만 전달하고 저장소에 기록하지 않아요.
@@ -95,7 +97,7 @@ repositories {
     }
 }
 dependencies {
-    implementation("com.sleepysoong.logent:logent-plugin-api:5.0.0")
+    implementation("com.sleepysoong.logent:logent-plugin-api:5.0.1")
 }
 ```
 

@@ -9,8 +9,8 @@ const val PLUGIN_DERIVED_SETTINGS_API_VERSION = 5
 /**
  * Logent 기능 플러그인.
  *
- * 플러그인은 서명된 `.lpg` 패키지의 DEX로 APK 밖에서 로드되는 신뢰 코드예요.
- * 선언한 도구·권한은 호스트가 다시 검증하고, 패키지 서명·해시·API 범위를
+ * 플러그인은 사용자가 선택한 `.lpg` 패키지의 DEX로 APK 밖에서 로드되는 신뢰 코드예요.
+ * 선언한 도구·권한은 호스트가 다시 검증하고, 매니페스트·해시·API 범위를
  * 통과한 코드만 실행해요. 플러그인마다 자산·설정·데이터 디렉터리를 분리해요.
  */
 interface LogentPlugin {
@@ -86,7 +86,7 @@ interface PluginHost {
     val cacheDir: String get() = ""
 
     /**
-     * Android 호스트의 Application Context예요. 서명된 플러그인만 적재되므로
+     * Android 호스트의 Application Context예요. 사용자가 직접 선택한 플러그인만 적재되므로
      * 플랫폼 API를 직접 다룰 때 사용할 수 있어요. Android가 아닌 호스트는 null을 반환해요.
      */
     val androidContext: Any? get() = null
